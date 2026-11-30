@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SignBridge: Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b0d10; color: #ffffff; font-family: "Segoe UI", Inter, Arial, sans-serif; }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    padding: 64px 80px; background: #0b0d10;
+    page-break-after: always; break-after: page;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .slide > * { position: relative; }
+  .tag { color: #60a5fa; font-size: 18px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.05; }
+  h2 { font-size: 46px; font-weight: 700; line-height: 1.1; margin-bottom: 28px; }
+  p, li { font-size: 24px; line-height: 1.45; color: #d6dde8; }
+  .lead { font-size: 30px; color: #ffffff; font-weight: 500; margin-top: 22px; max-width: 980px; }
+  ul { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  li::before { content: "\2192"; color: #3b82f6; font-weight: 700; margin-right: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 8px; }
+  .card { background: #12161c; border: 1px solid #262d38; border-radius: 14px; padding: 26px 26px 28px; }
+  .card h3 { font-size: 26px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+  .card p { font-size: 20px; color: #b9c3d1; }
+  .num { display: inline-block; width: 44px; height: 44px; line-height: 44px; text-align: center; border-radius: 50%; background: #2563eb; color: #fff; font-weight: 700; font-size: 20px; margin-bottom: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 10px; }
+  .step { border-top: 4px solid #3b82f6; background: #12161c; border-radius: 10px; padding: 22px 20px; }
+  .step b { display: block; font-size: 22px; margin-bottom: 8px; }
+  .step span { font-size: 19px; color: #b9c3d1; line-height: 1.4; }
+  .shot { margin-top: 6px; border: 1px solid #262d38; border-radius: 12px; overflow: hidden; width: 760px; height: 400px; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .split { display: grid; grid-template-columns: 1fr 800px; gap: 56px; align-items: center; }
+  .pill { display: inline-block; background: #12161c; border: 1px solid #262d38; border-radius: 999px; padding: 8px 18px; font-size: 19px; color: #d6dde8; margin: 0 10px 10px 0; }
+  .risk { border-left: 5px solid #f59e0b; padding-left: 22px; }
+  .risk p { font-size: 22px; }
+  .ask { font-size: 30px; font-weight: 600; color: #ffffff; line-height: 1.4; }
+  .footer { position: absolute; left: 80px; right: 80px; bottom: 28px; font-size: 16px; color: #6b7686; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide">
+  <div class="tag">Real-time sign language translator</div>
+  <h1>SignBridge</h1>
+  <p class="lead">Communication without barriers. Sign to a webcam, get a readable and speakable sentence, in the browser.</p>
+  <div class="footer"><span>SignBridge pitch</span><span>Prototype</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="tag">The problem</div>
+  <h2>Signers wait for an interpreter, or go without</h2>
+  <ul>
+    <li>Deaf and hard-of-hearing people who sign often rely on an interpreter, written notes, or someone nearby who knows sign language.</li>
+    <li>Those options are slow to arrange, cost money, or are not there at all for everyday moments: a shop counter, a school gate, a doctor's waiting room.</li>
+    <li>Hearing people have no quick way to understand a signer in the moment.</li>
+  </ul>
+  <div class="footer"><span>SignBridge pitch</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <div class="tag">Our solution</div>
+  <h2>A webcam turns signs into text and speech</h2>
+  <div class="cards">
+    <div class="card"><div class="num">1</div><h3>See</h3><p>The webcam tracks the 21 points of the hand in the browser. No video is sent to a server.</p></div>
+    <div class="card"><div class="num">2</div><h3>Recognise</h3><p>Each user teaches their own signs. The app matches what it sees against those samples.</p></div>
+    <div class="card"><div class="num">3</div><h3>Speak</h3><p>Recognised signs build a sentence on screen, which can be read aloud or copied.</p></div>
+  </div>
+  <div class="footer"><span>SignBridge pitch</span><span>3</span></div>
+</section>
+
+<!-- 4. How it works -->
+<section class="slide">
+  <div class="tag">How it works</div>
+  <h2>Four steps from first visit to first sentence</h2>
+  <div class="steps">
+    <div class="step"><b>Start camera</b><span>Allow webcam access. The hand model loads in the page.</span></div>
+    <div class="step"><b>Teach a sign</b><span>Type a name, press Record, and hold the sign for about two seconds.</span></div>
+    <div class="step"><b>Translate</b><span>Each taught sign is added to the sentence once. A pause closes it with a full stop.</span></div>
+    <div class="step"><b>Speak or copy</b><span>Read the sentence aloud, copy it, or Undo and Edit it.</span></div>
+  </div>
+  <div class="footer"><span>SignBridge pitch</span><span>4</span></div>
+</section>
+
+<!-- 5. Product screenshot -->
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="tag">The product</div>
+      <h2>One page, built for clarity</h2>
+      <p>Live Translation and Teach signs sit side by side with the camera. Large text, labelled buttons and a live status line keep the next step obvious.</p>
+    </div>
+    <div class="shot"><img src="app-screenshot.png" alt="SignBridge screen while recording a sign" /></div>
+  </div>
+  <div class="footer"><span>SignBridge pitch</span><span>5</span></div>
+</section>
+
+<!-- 6. Accessibility -->
+<section class="slide">
+  <div class="tag">Designed for accessibility</div>
+  <h2>Built for signers and the people they talk to</h2>
+  <div class="cards">
+    <div class="card"><h3>Readable by default</h3><p>Large text that the user can adjust. High contrast on a dark background. Every status has text, not only colour.</p></div>
+    <div class="card"><h3>Clear feedback</h3><p>Live regions announce the sentence and status. Messages say what happened and what to do next.</p></div>
+    <div class="card"><h3>Keyboard friendly</h3><p>Every control is a labelled button. Tab through the page, and Escape closes Settings.</p></div>
+  </div>
+  <div class="footer"><span>SignBridge pitch</span><span>6</span></div>
+</section>
+
+<!-- 7. Who it is for -->
+<section class="slide">
+  <div class="tag">Who benefits</div>
+  <h2>The signer and the people around them</h2>
+  <ul>
+    <li><b>Deaf and hard-of-hearing people</b> who want to be understood without booking an interpreter.</li>
+    <li><b>Family, teachers and colleagues</b> who need to follow a conversation in the moment.</li>
+    <li><b>Service counters and clinics</b> where a quick, readable sentence helps both sides.</li>
+  </ul>
+  <p style="margin-top: 26px; font-size: 20px; color: #8b97a8;">[Add a sourced estimate of the number of signers in your target market before presenting.]</p>
+  <div class="footer"><span>SignBridge pitch</span><span>7</span></div>
+</section>
+
+<!-- 8. Status -->
+<section class="slide">
+  <div class="tag">Where we are</div>
+  <h2>A working prototype, tested in the browser</h2>
+  <div style="margin-top: 6px;">
+    <span class="pill">Live camera and hand tracking</span>
+    <span class="pill">Teach your own signs</span>
+    <span class="pill">Sentence building with pauses</span>
+    <span class="pill">Speak, copy, undo, edit</span>
+    <span class="pill">Settings for sensitivity and speech</span>
+    <span class="pill">Accessible controls and messages</span>
+  </div>
+  <p style="margin-top: 30px;">Verified: type-check and 21 unit tests pass. The full flow ran in headless Chrome with a simulated camera, with no errors.</p>
+  <p style="margin-top: 14px;">Not yet verified: recognition accuracy with real signers.</p>
+  <div class="footer"><span>SignBridge pitch</span><span>8</span></div>
+</section>
+
+<!-- 9. Risks -->
+<section class="slide">
+  <div class="tag">Risks and limits, stated plainly</div>
+  <h2>What we have not solved yet</h2>
+  <div class="risk" style="margin-bottom: 22px;"><p><b>Vocabulary.</b> The app recognises only the signs a user has taught. It is not a full sign language dictionary.</p></div>
+  <div class="risk" style="margin-bottom: 22px;"><p><b>Accuracy.</b> Results depend on lighting, camera angle and consistent signing. We have not tested with real signers yet.</p></div>
+  <div class="risk" style="margin-bottom: 22px;"><p><b>Meaning.</b> A wrong word can change a sentence. The app shows confidence, and users can undo before they rely on it.</p></div>
+  <div class="risk"><p><b>Privacy.</b> Taught samples are saved only in the user's browser. Nothing is sent to a server.</p></div>
+  <div class="footer"><span>SignBridge pitch</span><span>9</span></div>
+</section>
+
+<!-- 10. Roadmap and ask -->
+<section class="slide">
+  <div class="tag">Next steps and the ask</div>
+  <h2>Validate, then widen the vocabulary</h2>
+  <ul style="margin-bottom: 30px;">
+    <li>Test recognition with 20 signers and publish the results.</li>
+    <li>Add fingerspelling and a shared starter vocabulary.</li>
+    <li>Tune the mobile layout and test on phones.</li>
+  </ul>
+  <p class="ask">We are looking for Deaf community partners to run a pilot, and feedback from signers on what matters most.</p>
+  <div class="footer"><span>SignBridge pitch</span><span>10</span></div>
+</section>
+
+</body>
+</html>
