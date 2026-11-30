@@ -1,0 +1,15 @@
+# Node / React (single app at the project root)
+node_modules/
+build/
+.env
+.env.local
+.env.*.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python bytecode from the archived backend
+__pycache__/
