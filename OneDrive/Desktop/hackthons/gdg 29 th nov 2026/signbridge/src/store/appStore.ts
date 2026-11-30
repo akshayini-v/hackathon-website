@@ -20,6 +20,8 @@ export interface RecordingState {
   label: string;
   remaining: number;
   total: number;
+  /** True when no hand has been seen for a moment while recording. */
+  waiting?: boolean;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {

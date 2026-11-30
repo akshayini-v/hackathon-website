@@ -37,7 +37,8 @@ const App: React.FC = () => {
   }, [handStatus, pipeline]);
 
   const handleStartTranslating = useCallback(async () => {
-    autoStartRef.current = true;
+    // Only switch translation on automatically when at least one sign has been taught.
+    autoStartRef.current = Object.keys(useAppStore.getState().teachCounts).length > 0;
     const started = await pipeline.startCamera();
     if (!started) autoStartRef.current = false;
   }, [pipeline]);
@@ -66,18 +67,20 @@ const App: React.FC = () => {
         <Header onOpenSettings={() => setSettingsOpen(true)} />
 
         <main className="flex flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div id="live-translation" className="min-w-0">
-              <LiveTranslation />
-            </div>
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-6">
+              <div id="live-translation" className="min-w-0">
+                <LiveTranslation />
+              </div>
+              <TeachPanel pipeline={pipeline} />
+            </div>
+            <div className="min-w-0">
               <CameraPanel
                 videoRef={videoRef}
                 canvasRef={canvasRef}
                 pipeline={pipeline}
                 onStartTranslating={handleStartTranslating}
               />
-              <TeachPanel pipeline={pipeline} />
             </div>
           </div>
 

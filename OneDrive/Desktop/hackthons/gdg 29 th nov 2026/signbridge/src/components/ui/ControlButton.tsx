@@ -8,6 +8,7 @@ interface ControlButtonProps {
   onClick: () => void;
   variant?: Variant;
   disabled?: boolean;
+  className?: string;
 }
 
 const variantClasses: Record<Variant, string> = {
@@ -17,12 +18,12 @@ const variantClasses: Record<Variant, string> = {
 };
 
 /** Labelled button for every camera and translation control. */
-const ControlButton: React.FC<ControlButtonProps> = ({ icon, label, onClick, variant = 'secondary', disabled = false }) => (
+const ControlButton: React.FC<ControlButtonProps> = ({ icon, label, onClick, variant = 'secondary', disabled = false, className = '' }) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-40 ${variantClasses[variant]}`}
+    className={`inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-base font-medium disabled:cursor-not-allowed disabled:opacity-40 ${variantClasses[variant]} ${className}`}
   >
     {icon && <span aria-hidden="true" className="shrink-0">{icon}</span>}
     <span>{label}</span>

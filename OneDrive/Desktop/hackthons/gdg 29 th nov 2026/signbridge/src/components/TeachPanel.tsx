@@ -37,7 +37,7 @@ const TeachPanel: React.FC<TeachPanelProps> = ({ pipeline }) => {
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <input
           aria-label="Sign name"
           value={name}
@@ -46,19 +46,21 @@ const TeachPanel: React.FC<TeachPanelProps> = ({ pipeline }) => {
             if (e.key === 'Enter' && ready && label && !recording) pipeline.recordSamples(label);
           }}
           placeholder="Sign name, for example HELLO"
-          className="min-w-0 flex-1 rounded-md border border-line bg-navy-950 px-4 py-2.5 text-base text-white placeholder:text-slate-500"
+          className="w-full min-w-0 rounded-md border border-line bg-navy-950 px-4 py-2.5 text-base text-white placeholder:text-slate-500 sm:flex-1"
         />
         <ControlButton
           label={recording ? `Recording ${recording.label}...` : 'Record sign'}
           variant="primary"
           onClick={() => pipeline.recordSamples(label)}
           disabled={!ready || !label || recording !== null}
+          className="w-full sm:w-auto"
         />
       </div>
-
       {recording && (
         <p role="status" className="text-base text-slate-200">
-          Hold the sign {recording.label} steady. Samples left: {recording.remaining}
+          {recording.waiting
+            ? `No hand seen yet. Hold your hand in view of the camera to record ${recording.label}.`
+            : `Hold the sign ${recording.label} steady. Samples left: ${recording.remaining}`}
         </p>
       )}
 

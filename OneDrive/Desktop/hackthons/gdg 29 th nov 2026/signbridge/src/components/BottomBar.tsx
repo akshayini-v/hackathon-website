@@ -21,7 +21,7 @@ const BottomBar: React.FC = () => {
   const accuracy = stats.totalSigns > 0 ? stats.confidenceSum / stats.totalSigns : 0;
 
   return (
-    <section aria-label="Session overview" className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+    <section aria-label="Session overview" className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
       <GlassCard className="p-5 md:p-6">
         <h2 className="mb-4 text-base font-medium text-slate-300">Recent recognized signs</h2>
         {recentSigns.length === 0 ? (

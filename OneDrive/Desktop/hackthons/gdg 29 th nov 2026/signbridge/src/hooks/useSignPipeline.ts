@@ -12,6 +12,7 @@ const PAUSE_MS = 2500;          // silence after which the sentence gets a full 
 const PAUSE_CHECK_MS = 500;
 const RECORD_SAMPLES = 25;      // frames captured per "Record sign" press
 const RECORD_IDLE_TICKS = 80;   // about 8 seconds without a hand before recording gives up
+const RECORD_WAIT_TICKS = 5;    // about half a second without a hand before the "show your hand" hint appears
 
 export interface SignPipeline {
   /** Opens the desktop camera and loads the hand model. Resolves true on success. */
@@ -98,6 +99,9 @@ export function useSignPipeline(videoRef: RefObject<HTMLVideoElement>): SignPipe
         }
       } else {
         recording.idleTicks += 1;
+        if (recording.idleTicks >= RECORD_WAIT_TICKS) {
+          store.setRecording({ label: recording.label, remaining: recording.remaining, total: recording.total, waiting: true });
+        }
         if (recording.idleTicks > RECORD_IDLE_TICKS) {
           recordingRef.current = null;
           store.setRecording(null);

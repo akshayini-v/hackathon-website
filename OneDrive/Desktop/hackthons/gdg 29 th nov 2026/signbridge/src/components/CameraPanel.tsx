@@ -1,26 +1,16 @@
 import React, { RefObject, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Camera, CameraOff, Loader2, Maximize, Minimize, Pause, Play, RotateCcw } from 'lucide-react';
 import GlassCard from './ui/GlassCard';
-import StatusBadge, { BadgeVariant } from './ui/StatusBadge';
 import ControlButton from './ui/ControlButton';
 import ConfidenceMeter from './ui/ConfidenceMeter';
 import { useAppStore } from '../store/appStore';
 import { useNow } from '../hooks/useNow';
-import type { CameraStatus, DetectionHistoryItem, DetectionStatus } from '../types';
+import type { DetectionHistoryItem, DetectionStatus } from '../types';
 import type { SignPipeline } from '../hooks/useSignPipeline';
 import { formatPercent } from '../utils';
 
 /** A detection older than this is treated as "no sign currently visible". */
 const FRESH_MS = 1200;
-
-const CAMERA_BADGE: Record<CameraStatus, { text: string; variant: BadgeVariant }> = {
-  idle: { text: 'Off', variant: 'info' },
-  stopped: { text: 'Off', variant: 'info' },
-  requesting: { text: 'Requesting access', variant: 'warning' },
-  active: { text: 'On', variant: 'success' },
-  denied: { text: 'Permission blocked', variant: 'error' },
-  error: { text: 'Error', variant: 'error' },
-};
 
 const STATUS_LABEL: Record<DetectionStatus, string> = {
   added: 'Gesture recognized, added to sentence',
@@ -45,6 +35,8 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
   const frameSize = useAppStore((s) => s.frameSize);
   const settings = useAppStore((s) => s.settings);
   const detectionHistory = useAppStore((s) => s.detectionHistory);
+  const teachCounts = useAppStore((s) => s.teachCounts);
+  const hasSigns = Object.keys(teachCounts).length > 0;
 
   const now = useNow(250);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -60,7 +52,6 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
   const translating = translationStatus === 'translating';
   const fresh = latest !== null && now - latest.receivedAt < FRESH_MS;
   const freshSign = fresh && latest?.recognized ? latest : null;
-  const badge = CAMERA_BADGE[cameraStatus];
 
   const statusText = (() => {
     if (!cameraActive) return 'Camera is off';
@@ -84,17 +75,14 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
     <GlassCard className="flex flex-col gap-5 p-5 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold text-white">Camera</h2>
-        <div className="flex flex-wrap items-center gap-3">
-          {cameraActive && cameraLabel && <span className="text-sm text-slate-400">{cameraLabel}</span>}
-          <StatusBadge label="Camera" status={badge.text} variant={badge.variant} />
-        </div>
+        {cameraActive && cameraLabel && <span className="text-sm text-slate-400">{cameraLabel}</span>}
       </header>
 
       {/* Camera feed */}
       <div
         ref={containerRef}
         className={`relative overflow-hidden bg-black ${
-          isFullscreen ? 'h-screen w-screen' : 'aspect-video rounded-lg border border-line'
+          isFullscreen ? 'h-screen w-screen' : 'aspect-video min-h-[16rem] rounded-lg border border-line sm:min-h-0'
         }`}
       >
         <video
@@ -154,25 +142,25 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
         )}
 
         {!cameraActive && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-navy-950/95 p-6 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-navy-950/95 p-4 pb-16 text-center sm:gap-4 sm:p-6 sm:pb-6">
             <div aria-hidden="true">
               {cameraStatus === 'requesting' ? (
-                <Loader2 className="h-8 w-8 animate-spin text-slate-300" />
+                <Loader2 className="h-7 w-7 animate-spin text-slate-300 sm:h-8 sm:w-8" />
               ) : cameraStatus === 'denied' || cameraStatus === 'error' ? (
-                <AlertTriangle className="h-8 w-8 text-red-300" />
+                <AlertTriangle className="h-7 w-7 text-red-300 sm:h-8 sm:w-8" />
               ) : (
-                <Camera className="h-8 w-8 text-slate-300" />
+                <Camera className="h-7 w-7 text-slate-300 sm:h-8 sm:w-8" />
               )}
             </div>
             <div className="max-w-md">
-              <h3 className="text-xl font-semibold text-white">
+              <h3 className="text-lg font-semibold text-white sm:text-xl">
                 {cameraStatus === 'requesting'
                   ? 'Waiting for camera permission'
                   : cameraStatus === 'denied' || cameraStatus === 'error'
                   ? 'The camera is not available'
                   : 'Camera is off'}
               </h3>
-              <p className="mt-2 text-base text-slate-300">
+              <p className="mt-2 text-sm text-slate-300 sm:text-base">
                 {cameraStatus === 'denied' || cameraStatus === 'error'
                   ? cameraError
                   : 'SignBridge reads signs from the webcam on this computer. Nothing is recorded or stored.'}
@@ -182,11 +170,18 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
               <button
                 type="button"
                 onClick={onStartTranslating}
-                className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-6 py-3 text-lg font-semibold text-white hover:bg-electric-500"
+                className="inline-flex items-center gap-2 rounded-md bg-electric-blue px-5 py-2.5 text-base font-semibold text-white hover:bg-electric-500 sm:px-6 sm:py-3 sm:text-lg"
               >
                 <Play className="h-5 w-5" aria-hidden="true" />
-                {cameraStatus === 'denied' || cameraStatus === 'error' ? 'Try again' : 'Start Translating'}
+                {cameraStatus === 'denied' || cameraStatus === 'error'
+                  ? 'Try again'
+                  : hasSigns
+                  ? 'Start Translating'
+                  : 'Start camera'}
               </button>
+            )}
+            {cameraStatus !== 'requesting' && cameraStatus !== 'denied' && cameraStatus !== 'error' && !hasSigns && (
+              <p className="text-sm text-slate-400">You will teach your signs next, below Live Translation.</p>
             )}
           </div>
         )}
@@ -204,16 +199,8 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
 
       {/* Controls */}
       <div role="toolbar" aria-label="Camera and translation controls" className="flex flex-wrap gap-2">
-        {cameraActive ? (
+        {cameraActive && (
           <ControlButton icon={<CameraOff className="h-5 w-5" />} label="Stop Camera" variant="danger" onClick={pipeline.stopCamera} />
-        ) : (
-          <ControlButton
-            icon={<Camera className="h-5 w-5" />}
-            label="Start Camera"
-            variant="primary"
-            onClick={() => void pipeline.startCamera()}
-            disabled={cameraStatus === 'requesting'}
-          />
         )}
         {translating ? (
           <ControlButton icon={<Pause className="h-5 w-5" />} label="Pause Translation" onClick={pipeline.pauseTranslation} />
@@ -223,11 +210,19 @@ const CameraPanel: React.FC<CameraPanelProps> = ({ videoRef, canvasRef, pipeline
             label="Start Translation"
             variant="primary"
             onClick={pipeline.startTranslation}
-            disabled={!cameraActive}
+            disabled={!cameraActive || !hasSigns}
           />
         )}
         <ControlButton icon={<RotateCcw className="h-5 w-5" />} label="Reset Translation" onClick={pipeline.resetTranslation} />
       </div>
+      {!hasSigns && (
+        <p className="-mt-2 text-sm text-slate-300">
+          Teach at least one sign first (see Teach signs), then Start Translation becomes available.
+        </p>
+      )}
+      {hasSigns && !cameraActive && (
+        <p className="-mt-2 text-sm text-slate-300">Start the camera to translate.</p>
+      )}
 
       {/* Live readout */}
       <section aria-label="Detection readout" className="grid gap-5 rounded-lg border border-line bg-navy-950 p-4 md:grid-cols-2">
